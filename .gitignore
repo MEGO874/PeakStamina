@@ -1,0 +1,10 @@
+/build/
+*.exe
+*.dll
+*.pdb
+*.backup
+session.txt
+*.log
+*.user
+.vs/
+overlay.ini
