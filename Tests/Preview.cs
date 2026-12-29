@@ -42,6 +42,9 @@ namespace PeakStamina
                 panel.Click(108, 38);
                 panel.Draw(menu, true, -1, -1);
                 menu.image.Save(Path.Combine(output, "Team.png"), ImageFormat.Png);
+                panel.Click(211, 38);
+                panel.Draw(menu, true, -1, -1);
+                menu.image.Save(Path.Combine(output, "Items.png"), ImageFormat.Png);
             }
             using (var hud = new Preview(620, 230, true))
             {
@@ -54,6 +57,9 @@ namespace PeakStamina
                     var point = layout.Project(i == 1 ? .32f : i == 2 ? -.25f : .59f, i == 1 ? .7f : .21f, 1f);
                     layout.Draw(hud, point, label, Interface.Tint(person.State), (int)hud.graphics.MeasureString(label, hud.font).Width);
                 }
+                if (!layout.DrawItem(hud, IconArt.Burger, 76, 73, settings.IconSize, 12, true) ||
+                    !layout.DrawItem(hud, IconArt.Suitcase, 309, 91, settings.IconSize, 35, true))
+                    throw new InvalidOperationException("Item preview overlaps another label.");
                 hud.image.Save(Path.Combine(output, "Hud.png"), ImageFormat.Png);
             }
         }
@@ -61,6 +67,20 @@ namespace PeakStamina
         private static Brush BrushFor(Ink color)
         {
             return new SolidBrush(Color.FromArgb(unchecked((int)0xff000000) | Interface.Rgb[(int)color]));
+        }
+
+        public void Icon(IconArt art, int centerX, int top, int size)
+        {
+            using (var stream = new MemoryStream(art.Read()))
+            using (var picture = Image.FromStream(stream))
+            {
+                int width = art.DrawWidth(size);
+                var target = new Rectangle(centerX - width / 2, top, width, art.DrawHeight(size));
+                var state = graphics.Save();
+                graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                graphics.DrawImage(picture, target, art.Left, art.Top, art.Width, art.Height, GraphicsUnit.Pixel);
+                graphics.Restore(state);
+            }
         }
 
         public void Fill(int x, int y, int width, int height, Ink color)

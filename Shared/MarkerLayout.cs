@@ -15,7 +15,13 @@ namespace PeakStamina
         private const int Margin = 16;
         private struct Region
         {
-            public int X, Y, Width;
+            public int X, Y, Width, Height;
+            public IconArt Icon;
+
+            public bool Overlaps(int x, int y, int w, int h)
+            {
+                return x < X + Width && x + w > X && y < Y + Height && y + h > Y;
+            }
         }
         private readonly List<Region> labels = new List<Region>();
         private int width, height;
@@ -61,8 +67,48 @@ namespace PeakStamina
             int y = point.Y < 40 ? point.Y + 10 : point.Y - 29;
             y = Math.Min(height - 26, Math.Max(6, y));
             y = FindSpace(x, y, w);
-            labels.Add(new Region { X = x, Y = y, Width = w });
+            labels.Add(new Region { X = x, Y = y, Width = w, Height = 20 });
             c.Hud(x, y, w, label, tint, Align.Center);
+        }
+
+        public bool DrawItem(ICanvas c, IconArt icon, int centerX, int centerY, int size, int meters, bool distance)
+        {
+            int iconWidth = icon.DrawWidth(size);
+            int iconHeight = icon.DrawHeight(size);
+            int w = Math.Max(iconWidth, distance ? 48 : 0) + 4;
+            int h = iconHeight + (distance ? 20 : 0) + 3;
+            if (width < w || height < h) return false;
+            int x = Math.Max(0, Math.Min(width - w, centerX - w / 2));
+            int y = Math.Max(0, Math.Min(height - h, centerY - iconHeight / 2));
+            if (OverlapsLists(x, y, w, h)) return false;
+            foreach (var r in labels)
+            {
+                if (!r.Overlaps(x, y, w, h)) continue;
+                if (r.Icon == icon || r.Icon == null) return false;
+                int right = r.X + r.Width;
+                int left = r.X - w;
+                x = (x >= r.X && right <= width - w) || left < 0 ? right : left;
+                if (x < 0 || x > width - w || Math.Abs(centerX - (x + w / 2)) > w || !Fits(x, y, w, h))
+                    return false;
+                break;
+            }
+            labels.Add(new Region { X = x, Y = y, Width = w, Height = h, Icon = icon });
+            icon.Draw(c, x + w / 2, y, size, meters, distance);
+            return true;
+        }
+
+        private bool OverlapsLists(int x, int y, int w, int h)
+        {
+            return ListsBottom > 0 && x + w > width - TeamLists.Width - 26 &&
+                y + h > TeamLists.Top && y < ListsBottom;
+        }
+
+        private bool Fits(int x, int y, int w, int h)
+        {
+            if (OverlapsLists(x, y, w, h)) return false;
+            foreach (var r in labels)
+                if (r.Overlaps(x, y, w, h)) return false;
+            return true;
         }
 
         private int FindSpace(int x, int y, int w)
@@ -71,16 +117,7 @@ namespace PeakStamina
             {
                 int candidate = y + ((i + 1) / 2) * (i % 2 == 0 ? 21 : -21);
                 if (candidate < 5 || candidate > height - 25) continue;
-                if (ListsBottom > 0 && x + w > width - TeamLists.Width - 26 &&
-                    candidate + 20 > TeamLists.Top && candidate < ListsBottom) continue;
-                bool overlap = false;
-                foreach (var r in labels)
-                {
-                    if (Math.Abs(r.Y - candidate) >= 20 || x >= r.X + r.Width || x + w <= r.X) continue;
-                    overlap = true;
-                    break;
-                }
-                if (!overlap) return candidate;
+                if (Fits(x, candidate, w, 20)) return candidate;
             }
             return y;
         }

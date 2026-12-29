@@ -59,8 +59,8 @@ namespace PeakStamina
             get
             {
                 float zoom = Mathf.Clamp(Screen.height / 1080f, .95f, 1.6f);
-            float limit = Mathf.Min((Screen.width - 12f) / MenuPanel.Width, (Screen.height - 12f) / MenuPanel.Height);
-            return Mathf.Max(.1f, Mathf.Min(zoom, limit));
+                float limit = Mathf.Min((Screen.width - 12f) / MenuPanel.Width, (Screen.height - 12f) / MenuPanel.Height);
+                return Mathf.Max(.1f, Mathf.Min(zoom, limit));
             }
         }
 

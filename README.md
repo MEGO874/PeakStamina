@@ -2,7 +2,7 @@
 
 [Download for Windows x64](https://github.com/MEGO874/PeakStamina/releases/latest) · [Русский](README.ru.md) · [MIT license](LICENSE)
 
-Peak Stamina is a single Windows executable for the Steam version of PEAK. It adds an in-game team overlay, spectator and death lists, and a local stamina toggle. The desktop launcher is in Russian. The in-game menu is in English.
+Peak Stamina is a single Windows executable for the Steam version of PEAK. It adds team and item markers, spectator and death lists, and a local stamina toggle. The desktop launcher is in Russian. The in-game menu is in English.
 
 ## Start
 
@@ -25,7 +25,22 @@ Drag the title bar to move the window. Adjust the display range in 25 m steps up
 
 Mint indicates a living teammate. Amber **DOWN** means unconscious. Pink **LAST** marks the last known position before death. For example, `Nora [39m] +22m` means Nora is 39 m away in a straight line and 22 m above you. After death, distances are measured from the camera.
 
-![Example player labels and spectator lists](docs/Hud.png)
+![Example player labels, item icons and spectator lists](docs/Hud.png)
+
+## Items
+
+Press **Insert** and open **Items**. Both icons are embedded in the EXE. These settings are independent of the player markers and their range.
+
+| Control | What appears on screen |
+| --- | --- |
+| Food | A burger over food, including berries, packaged items, and mushrooms. The icon does not indicate whether an item is safe to eat. |
+| Unopened luggage | A suitcase over closed luggage of all types, including cursed luggage and respawn chests. |
+| Ground backpacks | A suitcase over loose packs. Worn and stored packs are excluded. |
+| Item distance | Distance in meters below each icon. |
+
+The initial item range is 100 m. Set it in 10 m steps up to 300 m or drag left to **All**. Icon size ranges from 18 to 42 px before HUD scaling. Only objects in the camera's field of view are marked, even behind terrain. Overlapping icons of the same type favor the closest item. Picked-up items and opened containers disappear from the HUD.
+
+![Items controls with sample distances](docs/Items.png)
 
 ## Team
 

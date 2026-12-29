@@ -44,6 +44,13 @@ namespace PeakStamina
                 Mathf.Round(origin.x + (x + w) * scale), Mathf.Round(origin.y + (y + h) * scale));
         }
 
+        public void Icon(IconArt art, int centerX, int top, int size)
+        {
+            int width = art.DrawWidth(size);
+            GUI.color = Color.white;
+            IconTextures.Draw(art, Area(centerX - width / 2, top, width, art.DrawHeight(size)));
+        }
+
         public void Fill(int x, int y, int width, int height, Ink color)
         {
             if (width <= 0 || height <= 0) return;

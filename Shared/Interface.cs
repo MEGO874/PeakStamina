@@ -6,6 +6,7 @@ namespace PeakStamina
     internal interface ICanvas
     {
         void Fill(int x, int y, int width, int height, Ink color);
+        void Icon(IconArt art, int centerX, int top, int size);
         void Text(int x, int y, int width, int height, string text, Ink color, Align align);
     }
 

@@ -134,6 +134,7 @@ namespace PeakStamina
         {
             if (menu != null) menu.Close();
             if (overlay != null) overlay.Dispose();
+            IconTextures.Clear();
             mode.Release();
             if (instance == this) instance = null;
         }

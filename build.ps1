@@ -21,10 +21,11 @@ $references = foreach ($assembly in @(
     'UnityEngine.TextRenderingModule', 'UnityEngine.UI', 'UnityEngine.UIElementsModule',
     'Unity.TextMeshPro', 'Unity.InputSystem', 'PhotonUnityNetworking',
     'PhotonRealtime', 'Photon3Unity3D', 'Zorro.Core.Runtime', 'Zorro.ControllerSupport',
-    'UnityEngine.PhysicsModule', 'Assembly-CSharp'
+    'UnityEngine.PhysicsModule', 'UnityEngine.ImageConversionModule', 'Assembly-CSharp'
 )) { "/r:$managed\$assembly.dll" }
 $runtime = Join-Path $build 'PeakStaminaRuntime.dll'
-$runtimeOptions = @('/noconfig','/nostdlib','/target:library',"/out:$runtime") + $references
+$icons = @('/resource:Assets\Food.png,Food.png', '/resource:Assets\Luggage.png,Luggage.png')
+$runtimeOptions = @('/noconfig','/nostdlib','/target:library',"/out:$runtime") + $references + $icons
 $shared = @(Get-ChildItem -LiteralPath 'Shared' -Filter '*.cs' -File | Sort-Object Name | Select-Object -ExpandProperty FullName)
 $components = @(Get-ChildItem -LiteralPath 'Runtime' -Filter '*.cs' -File | Sort-Object Name | Select-Object -ExpandProperty FullName)
 Build-Assembly $runtimeOptions ($shared + $components)
@@ -39,8 +40,9 @@ Build-Assembly ($options + @('/target:winexe',"/out:$exe")) $desktop
 if ($Test) {
     $runner = Join-Path $build 'Tests.exe'
     $tests = @(Get-ChildItem -LiteralPath 'Tests' -File -Filter '*.cs' | Select-Object -ExpandProperty FullName)
-    $tested = @('Runtime\StaminaMode.cs', 'Runtime\PlayerRoster.cs')
-    Build-Assembly ($options + @('/main:PeakStamina.Tests',"/out:$runner")) ($desktop + $tests + $shared + $tested)
+    $tested = @('Runtime\StaminaMode.cs', 'Runtime\PlayerRoster.cs', 'Runtime\FoodRules.cs',
+        'Runtime\ItemCatalog.cs', 'Runtime\ItemOverlay.cs')
+    Build-Assembly ($options + $icons + @('/main:PeakStamina.Tests',"/out:$runner")) ($desktop + $tests + $shared + $tested)
     & $runner $GameDirectory $build
     if ($LASTEXITCODE) { throw 'Tests failed.' }
 }

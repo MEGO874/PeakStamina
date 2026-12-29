@@ -27,6 +27,7 @@ namespace PeakStamina
             {
                 ModeTests.Run();
                 OverlayTests.Run(temp.FullName, output);
+                ItemTests.Run(temp.FullName);
                 TestSession(args[0], temp.FullName, output);
                 Console.WriteLine("Passed " + count + " checks.");
                 return 0;

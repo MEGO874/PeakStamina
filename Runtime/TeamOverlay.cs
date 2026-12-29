@@ -7,6 +7,7 @@ namespace PeakStamina
     internal sealed class TeamOverlay : IDisposable
     {
         private readonly PlayerOutlines outlines = new PlayerOutlines();
+        private readonly ItemOverlay items = new ItemOverlay();
         private readonly List<Character> visible = new List<Character>();
         private readonly MarkerLayout layout = new MarkerLayout();
         private readonly UnityCanvas canvas = new UnityCanvas();
@@ -44,7 +45,9 @@ namespace PeakStamina
             visible.Clear();
             markers.Clear();
             if (enabled || menuOpen) roster.Refresh();
-            var camera = (enabled || menuOpen) && roster.Team.Count > 0 ? ActiveCamera() : null;
+            var local = Character.localCharacter;
+            var camera = (enabled || menuOpen) && local && local.data ? ActiveCamera() : null;
+            if (!camera || !settings.ShowItems) items.Clear();
             if (!camera && !enabled && notice == null)
             {
                 outlines.Dispose();
@@ -54,8 +57,12 @@ namespace PeakStamina
             int width = Mathf.RoundToInt(Screen.width / scale);
             int height = Mathf.RoundToInt(Screen.height / scale);
             layout.Begin(width, height, 0);
+            Vector3 origin = Vector3.zero;
             if (camera && width >= 100 && height >= 100)
-                Collect(camera, enabled && settings[Option.Markers]);
+            {
+                if (local.data.dead || !TryPosition(local, out origin)) origin = camera.transform.position;
+                Collect(camera, enabled && settings[Option.Markers], origin);
+            }
             outlines.Draw(camera, visible, settings.Width);
             canvas.Begin(Vector2.zero, scale, true);
             if (enabled)
@@ -67,15 +74,14 @@ namespace PeakStamina
                     string label = marker.Player.Label(settings);
                     layout.Draw(canvas, marker.Point, label, Interface.Tint(marker.Player.State), canvas.Measure(label));
                 }
+                if (camera && width >= 100 && height >= 100 && settings.ShowItems)
+                    items.Draw(camera, origin, layout, canvas, settings);
             }
             if (notice != null) canvas.Hud(0, 30, width, notice, Ink.Text, Align.Center);
         }
 
-        private void Collect(Camera camera, bool showMarkers)
+        private void Collect(Camera camera, bool showMarkers, Vector3 origin)
         {
-            Vector3 origin;
-            var local = Character.localCharacter;
-            if (local.data.dead || !TryPosition(local, out origin)) origin = camera.transform.position;
             for (int i = 0; i < roster.Team.Count; i++)
             {
                 var row = roster.Team[i];
@@ -128,6 +134,10 @@ namespace PeakStamina
             return !float.IsNaN(point.sqrMagnitude) && !float.IsInfinity(point.sqrMagnitude);
         }
 
-        public void Dispose() { outlines.Dispose(); }
+        public void Dispose()
+        {
+            items.Clear();
+            outlines.Dispose();
+        }
     }
 }

@@ -157,10 +157,12 @@ namespace PeakStamina
             Check(probe.Has("Scout 8") && probe.Has("2 / 2"), "expanded lobby pagination");
         }
 
-        private sealed class TextProbe : ICanvas
+        internal sealed class TextProbe : ICanvas
         {
             public readonly Dictionary<string, int> Lines = new Dictionary<string, int>();
+            public readonly List<IconArt> Icons = new List<IconArt>();
             public bool Has(string value) { return Lines.ContainsKey(value); }
+            public void Icon(IconArt art, int centerX, int top, int size) { Icons.Add(art); }
             public void Fill(int x, int y, int width, int height, Ink color) { }
             public void Text(int x, int y, int w, int h, string text, Ink color, Align align) { Lines[text] = y; }
         }
